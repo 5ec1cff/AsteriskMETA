@@ -530,6 +530,7 @@ private fun SettingsContent(
                     runMode = appState.runMode,
                     localProxySettingsSummary = localProxySettingsSummary,
                     enableTrafficStatsNotification = appState.enableTrafficStatsNotification,
+                    onOpenAppProxyGroups = { navigator.push(Route.AppProxyGroupAssociations) },
                     enableVpnPrivateAddressBypass = appState.enableVpnPrivateAddressBypass,
                     enableVpnAppendHttpProxy = appState.enableVpnAppendHttpProxy,
                     enableVpnHevTun = appState.enableVpnHevTun,

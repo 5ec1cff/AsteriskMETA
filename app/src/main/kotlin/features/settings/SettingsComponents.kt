@@ -70,6 +70,7 @@ internal fun ArrowPreference(
     enabled: Boolean = true,
     accent: IconAccent = IconAccent.Surface,
     optionText: List<String> = emptyList(),
+    leadingContent: (@Composable () -> Unit)? = null,
 ) = SettingsActionRow(
     title = title,
     summary = summary,
@@ -78,6 +79,7 @@ internal fun ArrowPreference(
     enabled = enabled,
     accent = accent,
     optionText = optionText,
+    leadingContent = leadingContent,
 )
 
 @Composable
@@ -170,6 +172,7 @@ internal fun SettingsActionRow(
     horizontalPadding: Dp = 16.dp,
     showNavigationIcon: Boolean = true,
     optionText: List<String> = emptyList(),
+    leadingContent: (@Composable () -> Unit)? = null,
 ) {
     if (!settingsRowMatchesQuery(title, summary, value, optionText)) return
     val rowAlpha by animateFloatAsState(
@@ -184,6 +187,7 @@ internal fun SettingsActionRow(
         summary = summary,
         value = value,
         horizontalPadding = horizontalPadding,
+        leadingContent = leadingContent,
         modifier = modifier
             .graphicsLayer { alpha = rowAlpha }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
@@ -321,6 +325,7 @@ private fun SettingsRow(
     trailing: (@Composable () -> Unit)? = null,
     accent: IconAccent = IconAccent.Surface,
     horizontalPadding: Dp = 16.dp,
+    leadingContent: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
@@ -329,7 +334,7 @@ private fun SettingsRow(
             .padding(horizontal = horizontalPadding, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MaskedPreferenceIcon(icon = icon, accent = accent)
+        if (leadingContent != null) leadingContent() else MaskedPreferenceIcon(icon = icon, accent = accent)
         Spacer(Modifier.width(12.dp))
         Column(
             modifier = Modifier.weight(1f),

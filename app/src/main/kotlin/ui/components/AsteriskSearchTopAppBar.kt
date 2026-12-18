@@ -59,6 +59,7 @@ internal fun AsteriskSearchTopAppBar(
     searchAvailable: Boolean = true,
     searchContentMaxWidth: Dp? = null,
     beforeSearch: @Composable RowScope.() -> Unit = {},
+    onSearchOpened: () -> Unit = {},
     searchField: @Composable (Modifier) -> Unit = { fieldModifier ->
         AsteriskSearchField(
             query = query,
@@ -141,7 +142,7 @@ internal fun AsteriskSearchTopAppBar(
                 actions = {
                     beforeSearch()
                     if (searchAvailable) {
-                        IconButton(onClick = { searchActive = true }) {
+                        IconButton(onClick = { onSearchOpened(); searchActive = true }) {
                             Icon(Icons.Rounded.Search, stringResource(R.string.common_search))
                         }
                     }

@@ -115,6 +115,7 @@ import features.monitoring.traffic.TrafficMonitorPage
 import features.proxy.app.ProxyAppListPage
 import features.resources.ResourceCidrEditorPage
 import features.resources.ResourceManagementPage
+import features.settings.AppProxyGroupAssociationsPage
 import features.settings.SettingsPage
 import kotlinx.coroutines.launch
 import ui.components.AsteriskCompactNavigationBar
@@ -167,12 +168,21 @@ internal val LocalMainDestinationState = staticCompositionLocalOf<MainDestinatio
 @Composable
 fun AppContent(
     padding: PaddingValues,
+    openAppProxyGroups: Boolean = false,
+    onAppProxyGroupsOpened: () -> Unit = {},
 ) {
     val mainDestinationState = rememberMainDestinationState()
     val serviceControl = rememberHomeServiceControl()
 
     val backStack = rememberNavBackStack(Route.Main)
     val navigator = remember { Navigator(backStack) }
+    LaunchedEffect(openAppProxyGroups) {
+        if (openAppProxyGroups) {
+            navigator.popUntil { it == Route.Main }
+            navigator.push(Route.AppProxyGroupAssociations)
+            onAppProxyGroupsOpened()
+        }
+    }
 
     NodeDelayAutoProbe(
         stateStore = LocalAppStateStore.current,
@@ -243,6 +253,9 @@ fun AppContent(
                 }
                 entry<Route.NetworkMonitor> {
                     NetworkMonitorPage(padding = padding)
+                }
+                entry<Route.AppProxyGroupAssociations> {
+                    AppProxyGroupAssociationsPage(padding)
                 }
                 entry<Route.ProxyAppList> {
                     ProxyAppListPage(

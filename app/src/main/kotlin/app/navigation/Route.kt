@@ -49,6 +49,9 @@ sealed interface Route : NavKey {
     data object ProxyAppList : Route
 
     @Serializable
+    data object AppProxyGroupAssociations : Route
+
+    @Serializable
     data object MihomoProfileList : Route
 
     @Serializable
