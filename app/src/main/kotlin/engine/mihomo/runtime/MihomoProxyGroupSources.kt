@@ -3,6 +3,8 @@
 
 package engine.mihomo.runtime
 
+import engine.mihomo.normalizedProviderMap
+
 internal data class MihomoProxyGroupSources(
     val providerNames: Set<String>,
     val proxyNames: Set<String>,
@@ -16,7 +18,8 @@ internal fun Map<String, Any?>.mihomoProxyGroupSources(): Map<String, MihomoProx
     val providerNames = (profile["proxy-providers"] as? Map<*, *>)?.keys
         ?.filterIsInstance<String>()?.toSet().orEmpty()
     return (profile["proxy-groups"] as? List<*>).orEmpty().mapNotNull { value ->
-        val group = value as? Map<*, *> ?: return@mapNotNull null
+        // Group templates use the same YAML merge rules as providers.
+        val group = (value as? Map<*, *>)?.normalizedProviderMap() ?: return@mapNotNull null
         val name = group["name"] as? String ?: return@mapNotNull null
         val includeAll = group["include-all"] == true
         name to MihomoProxyGroupSources(

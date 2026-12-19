@@ -1340,6 +1340,8 @@
     <string name="settings_about_project">关于项目</string>
     <string name="settings_open_source_licenses">开源许可</string>
 
+    <string name="mihomo_proxies_open_group">打开代理组</string>
+
     <!-- Notification panel app associations -->
     <string name="app_proxy_groups_title">应用与代理组关联</string>
     <string name="app_proxy_groups_enable">按应用定位代理组</string>

@@ -135,6 +135,14 @@ internal fun isMihomoProxyGroupSelectable(group: MihomoProxyGroup): Boolean {
     }
 }
 
+internal fun referencedMihomoProxyGroup(
+    nodeId: MihomoProxyNodeId,
+    visibleGroups: List<MihomoProxyGroup>,
+): MihomoProxyGroup? {
+    if (nodeId.providerName != null || nodeId.fallbackGroupName != null) return null
+    return visibleGroups.firstOrNull { it.name == nodeId.name && !it.hidden }
+}
+
 private fun List<MihomoProxyNodeId>.sortMihomoProxyNodeNames(
     proxies: MihomoProxiesState,
     sort: Int,

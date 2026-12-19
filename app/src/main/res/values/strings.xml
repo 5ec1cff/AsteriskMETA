@@ -1361,6 +1361,8 @@
     <string name="settings_about_project">About project</string>
     <string name="settings_open_source_licenses">Open source licenses</string>
 
+    <string name="mihomo_proxies_open_group">Open proxy group</string>
+
     <!-- Notification panel app associations -->
     <string name="app_proxy_groups_title">App proxy groups</string>
     <string name="app_proxy_groups_enable">Locate group by app</string>

@@ -9,6 +9,7 @@ import ui.components.AsteriskTopBarControls
 import ui.components.AsteriskDropdownMenuItem
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
@@ -244,6 +245,7 @@ internal fun MihomoProxyContent(
         save = { it.completed }, restore = { ProxyGroupPositionGate(it) },
     )) { ProxyGroupPositionGate() }
     var positionedGroup by remember(appState.selectedMihomoProfileId) { mutableStateOf<String?>(null) }
+    var groupScrollRequestTrigger by remember { mutableIntStateOf(0) }
     val initialRuntimeState = remember(runtime) { runtime.state.value.toProxyPageRuntimeState() }
     val runtimeState by remember(runtime) {
         runtime.state
@@ -399,6 +401,15 @@ internal fun MihomoProxyContent(
             initialPage = resolvedSelectedGroupIndex,
             pageCount = { groupNames.size.coerceAtLeast(1) },
         )
+    }
+
+    fun openGroup(group: MihomoProxyGroup) {
+        positionGate.userInteracted()
+        searchQuery = ""
+        selectedGroupName = group.name
+        expandedGroupNames = expandedGroupNames + group.name
+        positionedGroup = group.name
+        groupScrollRequestTrigger++
     }
 
     LaunchedEffect(groupPositionRequest, positionSnapshotGroups, groupNames, appState.selectedMihomoProfileId) {
@@ -665,7 +676,7 @@ internal fun MihomoProxyContent(
                         gridState.scrollToItem(0)
                     }
                 }
-                LaunchedEffect(positionedGroup) {
+                LaunchedEffect(positionedGroup, groupScrollRequestTrigger) {
                     val target = positionedGroup ?: return@LaunchedEffect
                     var index = 0
                     for ((group, nodes) in sections) {
@@ -790,6 +801,7 @@ internal fun MihomoProxyContent(
                                     label = "proxy-delay-sort-slot",
                                 ) { displayedId ->
                                     val node = proxies.node(displayedId)
+                                    val referencedGroup = referencedMihomoProxyGroup(node.id, visibleProxies.groups)
                                     MihomoProxyNodeCard(
                                         node = node,
                                         selected = isMihomoProxyNodeCurrent(group, node.name, pendingSelections),
@@ -800,6 +812,7 @@ internal fun MihomoProxyContent(
                                             node.id in allTestingPending,
                                         onSelect = { selectProxy(group, node) },
                                         onDelayTest = { testProxy(node) },
+                                        onOpenGroup = referencedGroup?.let { target -> { openGroup(target) } },
                                         modifier = Modifier.fillMaxWidth(),
                                     )
                                 }
@@ -906,6 +919,7 @@ internal fun MihomoProxyContent(
                                     label = "proxy-delay-sort-slot",
                                 ) { displayedId ->
                                     val node = proxies.node(displayedId)
+                                    val referencedGroup = referencedMihomoProxyGroup(node.id, visibleProxies.groups)
                                     val selectionEnabled = isMihomoProxyGroupSelectable(group) && runtimeAvailable
                                     MihomoProxyNodeCard(
                                         modifier = Modifier.fillMaxWidth(),
@@ -922,6 +936,7 @@ internal fun MihomoProxyContent(
                                             node.id in allTestingPending,
                                         onSelect = { selectProxy(group, node) },
                                         onDelayTest = { testProxy(node) },
+                                        onOpenGroup = referencedGroup?.let { target -> { openGroup(target) } },
                                     )
                                 }
                             }
@@ -1466,6 +1481,7 @@ private fun MihomoProxyNodeCard(
     testing: Boolean,
     onSelect: () -> Unit,
     onDelayTest: () -> Unit,
+    onOpenGroup: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val compact = layout.compact
@@ -1530,7 +1546,17 @@ private fun MihomoProxyNodeCard(
     val cardModifier = modifier
         .height(layout.cardHeight(titleLineHeight))
         .semantics { this.selected = selected }
-    AsteriskSelectionCard(
+    if (onOpenGroup != null) AsteriskExpressiveCard(
+        selected = selected,
+        modifier = cardModifier.combinedClickable(
+            role = Role.Button,
+            onClick = { if (selectionEnabled) onSelect() },
+            onLongClick = onOpenGroup,
+            onLongClickLabel = stringResource(R.string.mihomo_proxies_open_group),
+        ),
+    ) {
+        content()
+    } else AsteriskSelectionCard(
         selected = selected,
         enabled = selectionEnabled,
         onClick = onSelect,
